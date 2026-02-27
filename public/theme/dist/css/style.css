@@ -1,0 +1,72 @@
+/*custom Css*/
+.inspectionFormBody{
+    font-size:14px;
+}
+.form-check-input2{
+    position: absolute;
+    margin-top: .3rem;
+    margin-right: 0px; 
+	z-index:9;
+}
+.inspectionFormBody p{
+    margin:5px 0 5px 0;
+}
+.insDetails{
+	margin:0;
+	padding:5px;
+	border:1px solid #ddd;
+	width:100%;
+}
+
+#searchResult{
+    list-style: none;
+    padding: 0px;
+    width: 97%;
+    position:absolute;
+    margin: 0;
+	z-index:9;
+}
+
+#searchResult li{
+    background: lavender;
+    padding: 4px;
+    margin-bottom: 1px;
+}
+
+#searchResult li:nth-child(even){
+    background: cadetblue;
+    color: white;
+}
+
+#searchResult li:hover{
+    cursor: pointer;
+}
+.modal-header{
+    display: block;
+}
+.mt-37{
+    margin-top: 37px;
+}
+.w-20 {
+  width: 20%;
+}
+.mt-10{
+    margin-top: 10px;
+}
+.mt-15{
+    margin-top: 15px;
+}
+.mt-20{
+    margin-top: 20px;
+}.mr-10{
+    margin-right: 10px;
+}
+.mr-15{
+    margin-right: 15px;
+}
+.mr-20{
+    margin-right: 20px;
+}
+[class*=sidebar-dark-] {
+    background-color: #000;
+}
