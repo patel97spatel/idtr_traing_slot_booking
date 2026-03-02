@@ -57,4 +57,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(DigitalSignature::class);
     }
+
+    public function users()
+{
+    return $this->belongsToMany(User::class, 'meeting_attendees', 'meeting_id', 'user_id');
+}
 }

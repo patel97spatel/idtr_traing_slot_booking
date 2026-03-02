@@ -55,28 +55,31 @@ class LoginController extends Controller
         $loginInput = $request->username;
 
         $user = \App\Models\User::where('email', $loginInput)
-    ->orWhere('user_code', $loginInput)
-    ->orWhere('name', $loginInput)
-    ->first();
+                                    ->orWhere('user_code', $loginInput)
+                                    ->orWhere('name', $loginInput)
+                                    ->first();
 
-    if ($user && \Illuminate\Support\Facades\Hash::check($request->password, $user->password)) {
+        if ($user && \Illuminate\Support\Facades\Hash::check($request->password, $user->password)) {
 
-        if ($user->status != 1) {
-            return back()->with('error', 'Your account is inactive.');
+            if ($user->status != 1) {
+                return back()->with('error', 'Your account is inactive.');
+            }
+
+            Auth::login($user);
+
+            $loginId = DB::table('user_login_logs')->insertGetId([
+                'user_id'    => $user->id,
+                'login_time' => now(),
+                'ip_address' => $request->ip(),
+            ]);
+
+            session(['LOGINID' => $loginId]);
+
+             if ($user->role === 'attendee') {
+             return redirect()->route('meetings.index');
+           }
+            return redirect()->route('dashboard');
         }
-
-        Auth::login($user);
-
-        $loginId = DB::table('user_login_logs')->insertGetId([
-            'user_id'    => $user->id,
-            'login_time' => now(),
-            'ip_address' => $request->ip(),
-        ]);
-
-        session(['LOGINID' => $loginId]);
-
-        return redirect()->route('dashboard');
-    }
 
         return back()->with('error', 'Invalid credentials');
     }

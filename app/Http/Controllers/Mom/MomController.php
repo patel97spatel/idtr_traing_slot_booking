@@ -5,145 +5,231 @@ namespace App\Http\Controllers\Mom;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Meeting;
-use App\Models\Mom;
+use App\Models\MomRecord;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\DB;
+
 
 class MomController extends Controller
 {
-    // public function index(Request $request)
-    // {
-    //     $meeting_list = Meeting::all();
-    //     $meeting_id = $request->get('meeting_id');
 
-    //     $mom_meta = collect(); // default empty collection
+    public function index(Request $request)
+    {
+        $meetings = Meeting::all();
 
-    //     if ($meeting_id) {
-    //         // get the meeting
-    //         $meeting = Meeting::find($meeting_id);
+        $meeting = null;
+        $attendees = collect();
 
-    //         if ($meeting) {
-    //             // get existing MOM for this meeting
-    //             $mom_meta = Mom::where('meet_id', $meeting_id)->get();
-    //         }
-    //     } else {
-    //         $meeting = null;
-    //     }
+        if ($request->meeting_id) {
 
-    //     return view('mom.index', compact('meeting_list', 'meeting_id', 'mom_meta', 'meeting'));
-    // }
+            $meeting = Meeting::find($request->meeting_id);
 
-public function index(Request $request)
-{
-    $meeting_id = $request->meeting_id;
-
-    $meeting_list = Meeting::all();
-
-    $meeting = null;
-    $attendees = [];
-
-    if ($meeting_id) {
-
-        $meeting = Meeting::find($meeting_id);
-
-        if ($meeting && !empty($meeting->attendees)) {
-
-            // Handle both array and string safely
-            $ids = is_array($meeting->attendees)
-                    ? $meeting->attendees
-                    : explode(',', $meeting->attendees);
-
-            $attendees = User::whereIn('id', $ids)
-                            ->pluck('user_name', 'id');
+            $attendees = DB::table('meeting_attendees')
+                ->join('users', 'users.id', '=', 'meeting_attendees.user_id')
+                ->where('meeting_attendees.meeting_id', $meeting->id)
+                ->select('users.id', 'users.name')
+                ->get();
         }
+
+       // print_r($meeting->id);
+        //exit();
+
+        $momRecords = MomRecord::with('meeting')->latest()->get();
+
+        return view('mom.index', compact(
+            'meetings',
+            'meeting',
+            'momRecords',
+            'attendees'
+        ));
     }
 
-    $mom_meta = Mom::where('meet_id', $meeting_id)->get();
+    public function getAttendees($meeting_id)
+    {
+        $attendees = DB::table('meeting_attendees')
+            ->join('users', 'users.id', '=', 'meeting_attendees.user_id')
+            ->where('meeting_attendees.meeting_id', $meeting_id)
+            ->select('users.id', 'users.name')
+            ->get();
 
-    return view('mom.index', compact(
-        'meeting_list',
-        'meeting_id',
-        'meeting',
-        'mom_meta',
-        'attendees'
-    ));
-}
+        return response()->json($attendees);
+    }
 
-    public function saveMom(Request $request)
+    public function store(Request $request)
     {
         $request->validate([
-            'meet_id' => 'required|exists:meeting_info,id',
-            'mom_up_file' => 'required|file|max:1024000',
-            'mom_user' => 'required|array',
+            'meeting_id' => 'required'
         ]);
 
         $fileName = null;
-        if ($request->hasFile('mom_up_file')) {
-            $file = $request->file('mom_up_file');
+
+        if ($request->hasFile('uploaded_file')) {
+            $file = $request->file('uploaded_file');
             $fileName = time().'_'.$file->getClientOriginalName();
-            $file->move(public_path('uploads/mom'), $fileName);
+            $file->move(public_path('uploads'), $fileName);
         }
 
-        foreach ($request->mom_user as $attendee) {
-            Mom::create([
-                'meet_id' => $request->meet_id,
-                'meta_key' => 'memorandum', // or whatever key
-                'meta_value' => $fileName,
-                'attendee' => $attendee,
-            ]);
+        MomRecord::updateOrCreate(
+            ['meeting_id' => $request->meeting_id],
+            [
+                'uploaded_file' => $fileName ? 'uploads/'.$fileName : null,
+                'voice_text' => $request->voice_text,
+                'created_by' => Auth::id(),
+                'status' => 'submitted'
+            ]
+        );
+
+        // return redirect()->back()->with('success','MOM Saved Successfully');
+        return redirect()->route('mom.index')
+        ->with('success','MOM Saved Successfully');
         }
 
-        return redirect()->route('mom.index', ['meeting_id' => $request->meet_id])
-                         ->with('success', 'MOM saved successfully!');
-    }
+   
+    //     public function generateAndSend(Request $request)
+    // {
+    //     $mom = MomRecord::with('meeting')->findOrFail($request->mom_id);
 
-    public function updateMom(Request $request)
-    {
-        $request->validate([
-            'meet_id' => 'required|exists:meeting_info,id',
-            'mom_update_user' => 'required|array',
-        ]);
+    //     $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView(
+    //         'mom.pdf',
+    //         compact('mom')
+    //     );
 
-        $mom_meta = Mom::where('meet_id', $request->meet_id)->get();
+    //     $fileName = 'mom_'.$mom->id.'_'.time().'.pdf';
+    //     $pdf->save(public_path('uploads/'.$fileName));
 
-        if ($request->hasFile('mom_update_file')) {
-            $file = $request->file('mom_update_file');
-            $fileName = time().'_'.$file->getClientOriginalName();
-            $file->move(public_path('uploads/mom'), $fileName);
+    //     $mom->generated_pdf = 'uploads/'.$fileName;
+    //     $mom->save();
 
-            // Update all selected attendees
-            foreach ($request->mom_update_user as $attendee) {
-                Mom::updateOrCreate(
-                    ['meet_id' => $request->meet_id, 'attendee' => $attendee],
-                    ['meta_value' => $fileName]
-                );
-            }
-        }
+    //     if ($request->attendees) {
 
-        // Update MOM description / extracts
-        if ($request->extract_content) {
-            foreach ($request->extract_content as $mom_id => $comment) {
-                $mom = Mom::find($mom_id);
-                if ($mom) {
-                    $mom->comment = $comment;
-                    $mom->save();
-                }
-            }
-        }
+    //         foreach ($request->attendees as $userId) {
 
-        return redirect()->route('mom.index', ['meeting_id' => $request->meet_id])
-                         ->with('success', 'MOM updated successfully!');
-    }
+    //             $user = User::find($userId);
 
-    public function load_mom_section()
+    //             Mail::raw('Please find attached MOM PDF.', function ($message) use ($user, $fileName) {
+    //                 $message->to($user->email)
+    //                         ->subject('Meeting MOM')
+    //                         ->attach(public_path('uploads/'.$fileName));
+    //             });
+    //         }
+    //     }
+
+    //     return response()->json([
+    //         'success' => true
+    //     ]);
+    // }
+
+ 
+
+public function generateAndSend(Request $request)
 {
-    $meeting_id = $this->input->post('meeting_id');
+    $mom = MomRecord::with('meeting')
+            ->findOrFail($request->mom_id);
 
-    $data['meeting_id'] = $meeting_id;
-    $data['selected_meeting'] = $this->Meeting_model->get_meeting($meeting_id);
-    $data['mom_meta'] = $this->Meeting_model->get_mom_meta($meeting_id);
-    $data['user_list'] = $this->Meeting_model->get_attendees($meeting_id);
-    $data['all_users'] = $this->Meeting_model->get_all_users();
+    // ✅ Generate PDF
+    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView(
+        'mom.pdf',
+        compact('mom')
+    );
 
-    $this->load->view('meeting/mom_section', $data);
+    $fileName = 'mom_'.$mom->id.'_'.time().'.pdf';
+    $filePath = 'uploads/'.$fileName;
+
+    $pdf->save(public_path($filePath));
+
+    $mom->generated_pdf = $filePath;
+    $mom->status = 'submitted';
+    $mom->save();
+
+    // ✅ If attendees selected
+    if ($request->attendees) {
+
+        foreach ($request->attendees as $userId) {
+
+            $user = User::find($userId);
+
+            // ✅ Send Mail
+            // Mail::raw('Please find attached MOM PDF.', function ($message) use ($user, $filePath) {
+            //     $message->to($user->email)
+            //             ->subject('Meeting MOM')
+            //             ->attach(public_path($filePath));
+            // });
+
+            // ✅ Update mom_send = 1
+            DB::table('meeting_attendees')
+                ->where('meeting_id', $mom->meeting_id)
+                ->where('user_id', $userId)
+                ->update([
+                    'mom_send' => 1,
+                    'updated_at' => now()
+                ]);
+        }
+    }
+
+    return response()->json([
+        'success' => true
+    ]);
 }
+
+    public function view($id)
+    {
+        $mom = MomRecord::with('meeting')->findOrFail($id);
+        return view('mom.view', compact('mom'));
+    }
+
+    public function edit($id)
+    {
+        $mom = MomRecord::findOrFail($id);
+
+        if ($mom->created_at->diffInDays(now()) > 3) {
+            return redirect()->route('mom.index')
+                ->with('error','Edit allowed only within 3 days');
+        }
+
+        return view('mom.edit', compact('mom'));
+    }
+
+
+    public function update(Request $request, $id)
+    {
+        $mom = MomRecord::findOrFail($id);
+
+        if ($mom->created_at->diffInDays(now()) > 3) {
+            return redirect()->route('mom.index')
+                ->with('error','Edit period expired');
+        }
+
+        if ($request->hasFile('uploaded_file')) {
+            $file = $request->file('uploaded_file');
+            $fileName = time().'_'.$file->getClientOriginalName();
+            $file->move(public_path('uploads'), $fileName);
+            $mom->uploaded_file = 'uploads/'.$fileName;
+        }
+
+        $mom->voice_text = $request->voice_text;
+        $mom->save();
+
+        return redirect()->route('mom.index')
+            ->with('success','MOM Updated Successfully');
+    }
+
+    public function delete($id)
+    {
+        $mom = MomRecord::findOrFail($id);
+
+        if ($mom->generated_pdf && file_exists(public_path($mom->generated_pdf))) {
+            unlink(public_path($mom->generated_pdf));
+        }
+
+        $mom->delete();
+
+        return redirect()->route('mom.index')
+            ->with('success','MOM Deleted Successfully');
+    }
+
+
+
+
 }

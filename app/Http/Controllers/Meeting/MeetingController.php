@@ -66,7 +66,123 @@ class MeetingController extends Controller
 //     return view('meetings.index', compact('users', 'nextNumber'));
 // }
 
-    public function index(Request $request)
+public function index(Request $request)
+{
+    if ($request->ajax()) {
+
+        $user = auth()->user();
+
+        if ($user->role === 'super_admin') {
+
+            $meetings = Meeting::with('users')
+                ->orderBy('meeting_date', 'desc')
+                ->get();
+
+        } else {
+
+            $meetings = Meeting::with('users')
+                ->whereHas('users', function ($query) use ($user) {
+                    $query->where('users.id', $user->id);
+                })
+                ->orderBy('meeting_date', 'desc')
+                ->get();
+        }
+
+        return datatables()->of($meetings)
+            ->addIndexColumn()
+            ->addColumn('meeting_name', fn($row) => $row->meeting_name ?? '-')
+            ->addColumn('meeting_date', fn($row) => \Carbon\Carbon::parse($row->meeting_date)->format('d-m-Y'))
+            ->addColumn('attendees', fn($row) => $row->users->pluck('name')->implode(', ') ?: 'N/A')
+
+            ->addColumn('actions', function ($row) {
+
+                $viewUrl = route('meetings.show', $row->id);
+                $editUrl = route('meetings.edit', $row->id);
+                $deleteUrl = route('meetings.destroy', $row->id);
+                $pdfUrl = route('meetings.pdf', $row->id);
+                $inactiveUrl = route('meetings.inactive', $row->id);
+
+                $viewBtn = '
+                    <a href="#" class="btn btn-info btn-sm view-btn" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#meetingModal" 
+                    data-action="view" 
+                    data-url="' . $viewUrl . '" title="View">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                ';
+
+                if (auth()->user()->role === 'super_admin') {
+
+                    $editBtn = '
+                        <a href="#" class="btn btn-primary btn-sm edit-btn" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#meetingModal" 
+                        data-action="edit" 
+                        data-url="' . $editUrl . '" title="Edit">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                    ';
+
+                    $deleteBtn = '
+                        <form action="' . $deleteUrl . '" method="POST" style="display:inline">
+                            ' . csrf_field() . method_field('DELETE') . '
+                            <button type="submit" class="btn btn-danger btn-sm delete-btn">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    ';
+
+                    $pdfBtn = '
+                        <a href="' . $pdfUrl . '" class="btn btn-secondary btn-sm">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                        </a>
+                    ';
+
+                    // Show Inactive button only if status = 1
+                    $inactiveBtn = '';
+
+                    if ($row->status == 1) {
+                        $inactiveBtn = '
+                            <button type="button" 
+                                class="btn btn-dark btn-sm inactive-btn"
+                                data-url="' . $inactiveUrl . '">
+                                Inactive
+                            </button>
+                        ';
+                    } else {
+                        $inactiveBtn = '<span class="badge bg-secondary">Inactive</span>';
+                    }
+
+                    return $viewBtn . $editBtn . $deleteBtn . $pdfBtn . $inactiveBtn;
+                }
+
+                return $viewBtn;
+            })
+
+            ->rawColumns(['actions'])
+            ->make(true);
+    }
+
+    return view('meetings.index');
+}
+
+public function inactive($id)
+{
+    if (auth()->user()->role !== 'super_admin') {
+        return response()->json(['error' => 'Unauthorized'], 403);
+    }
+
+    $meeting = Meeting::findOrFail($id);
+    $meeting->status = 0;
+    $meeting->save();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Meeting marked as inactive successfully.'
+    ]);
+}
+    public function indexBACKUP(Request $request)
     {
         if ($request->ajax()) {
             $meetings = Meeting::with('users')

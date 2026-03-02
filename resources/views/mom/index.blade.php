@@ -1,161 +1,351 @@
 @extends('layouts.app')
-
 @section('content')
+
 <div class="container">
 
-    {{-- Page Title --}}
-    <div class="text mb-4">
-        <h3 class="fw-bold">Meeting MOM</h3>
-    </div>
+<h4 class="mb-4">Minutes of Meeting (MOM)</h4>
 
-    {{-- Meeting Select --}}
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-            <form method="GET" action="{{ route('mom.index') }}">
-                <div class="row align-items-center">
-                    <div class="col-md-3">
-                        <label class="fw-bold">Select Meeting</label>
-                    </div>
-                    <div class="col-md-6">
-                        <select name="meeting_id" class="form-control" onchange="this.form.submit()">
-                            <option value="">--- Select Meeting ---</option>
-                            @foreach($meeting_list as $meetingOption)
-                                <option value="{{ $meetingOption->id }}"
-                                    {{ (isset($meeting_id) && $meetingOption->id == $meeting_id) ? 'selected' : '' }}>
-                                    {{ $meetingOption->meeting_name }} ({{ $meetingOption->meeting_number }})
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
+<!-- ================= TOAST ================= -->
 
-    {{-- Show MOM Section Only if Meeting Selected --}}
-    @if(isset($meeting_id) && $meeting_id > 0)
-
-        {{-- Center Meeting Title --}}
-        <div class="text-center mb-3">
-            <h4 class="text-primary">
-                {{ $meeting->meeting_name }} 
-            </h4>
-            <p class="text-muted">
-                Minutes of Meeting details and updates
-            </p>
-        </div>
-
-        @php
-            $attendees = [];
-            if(isset($meeting->attendees)) {
-                $attendees = is_array($meeting->attendees)
-                             ? $meeting->attendees
-                             : explode(',', $meeting->attendees);
-            }
-        @endphp
-
-        {{-- Card for MOM Content --}}
-        <div class="card shadow">
-            <div class="card-body">
-
-                @if($mom_meta->isEmpty())
-
-                    {{-- New MOM Upload --}}
-                    <form action="{{ route('mom.save') }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <input type="hidden" name="meet_id" value="{{ $meeting_id }}">
-
-                        <div class="mb-3">
-                            <label class="fw-bold">Upload MOM File</label>
-                            <input type="file" class="form-control" name="mom_up_file" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="fw-bold">Attendees</label><br>
-                            @foreach($attendees as $att)
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="checkbox" 
-                                           name="mom_user[]" value="{{ $att }}" checked>
-                                    <label class="form-check-label">{{ $att }}</label>
-                                </div>
-                            @endforeach
-                        </div>
-
-                        <div class="text-center">
-                            <button type="submit" class="btn btn-success px-4">Save MOM</button>
-                        </div>
-                    </form>
-
-                @else
-
-                    {{-- Update Existing MOM --}}
-                    <form action="{{ route('mom.update') }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <input type="hidden" name="meet_id" value="{{ $meeting_id }}">
-
-                        <div class="mb-3">
-                            <label class="fw-bold">Update MOM File</label>
-                            <input type="file" class="form-control" name="mom_update_file">
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="fw-bold">Attendees</label><br>
-                            @foreach($attendees as $att)
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="checkbox"
-                                           name="mom_update_user[]" value="{{ $att }}"
-                                           {{ in_array($att, $mom_meta->pluck('attendee')->toArray()) ? 'checked' : '' }}>
-                                    <label class="form-check-label">{{ $att }}</label>
-                                </div>
-                            @endforeach
-                        </div>
-                        <hr>
-
-                        <h5 class="mb-3 text-secondary">MOM Extract / Description</h5>
-
-                        <table class="table table-bordered table-striped">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>#</th>
-                                    <th>Particular</th>
-                                    <th>File</th>
-                                    <th>Description</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($mom_meta as $index => $mom)
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>{{ $mom->meta_key }}</td>
-                                    <td>
-                                        @if($mom->meta_value)
-                                            <a href="{{ asset('uploads/mom/'.$mom->meta_value) }}" target="_blank">
-                                                View File
-                                            </a>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <textarea class="form-control"
-                                            name="extract_content[{{ $mom->id }}]"
-                                            rows="2">{{ $mom->comment }}</textarea>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-
-                        <div class="text-center">
-                            <button type="submit" class="btn btn-primary px-4">Update MOM</button>
-                        </div>
-
-                    </form>
-
-                @endif
-
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 9999">
+    <div id="liveToast" class="toast align-items-center text-white bg-success border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage">
+                Success
             </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast"></button>
         </div>
+    </div>
+</div>
 
-    @endif
+@if(session('success'))
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+    showToast("{{ session('success') }}","success");
+});
+</script>
+@endif
+
+
+<!-- ================= SELECT MEETING ================= -->
+
+<form method="GET" class="mb-4">
+<select name="meeting_id" onchange="this.form.submit()" class="form-control">
+<option value="">Select Meeting</option>
+@foreach($meetings as $m)
+<option value="{{ $m->id }}"
+{{ request('meeting_id')==$m->id?'selected':'' }}>
+{{ $m->meeting_name }} ({{ $m->meeting_number }})
+</option>
+@endforeach
+</select>
+</form>
+
+
+@if($meeting)
+
+<div class="card mb-4 shadow-sm">
+<div class="card-body">
+
+<form method="POST" action="{{ route('mom.store') }}" enctype="multipart/form-data">
+@csrf
+
+<input type="hidden" name="meeting_id" value="{{ $meeting->id }}">
+
+<div class="mb-3">
+<label><strong>Upload MOM File</strong></label>
+<input type="file" name="uploaded_file" class="form-control">
+</div>
+
+<div class="mb-3">
+<label><strong>Voice to Text</strong></label>
+
+<textarea name="voice_text" id="voice_text"
+class="form-control" rows="6"></textarea>
+
+<div class="mt-2">
+<button type="button" onclick="startVoice()" class="btn btn-success btn-sm">
+🎤 Start
+</button>
+
+<button type="button" onclick="stopVoice()" class="btn btn-danger btn-sm">
+⏹ Stop
+</button>
+</div>
 
 </div>
+
+<div class="text-end mt-3">
+
+<a href="{{ route('mom.index') }}"
+class="btn btn-secondary me-2">
+Cancel
+</a>
+
+<button type="submit"
+class="btn btn-primary">
+Save
+</button>
+
+</div>
+
+</form>
+
+</div>
+</div>
+
+@endif
+
+
+<!-- ================= LIST VIEW ================= -->
+
+<h5>MOM Records</h5>
+
+<table class="table table-bordered table-striped">
+<tr>
+<th>ID</th>
+<th>Meeting</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+@foreach($momRecords as $mom)
+<tr>
+<td>{{ $mom->id }}</td>
+<td>{{ $mom->meeting->meeting_name ?? '' }}</td>
+<td>{{ $mom->status }}</td>
+<td>
+
+@if($mom->generated_pdf)
+<a href="{{ asset($mom->generated_pdf) }}"
+   target="_blank"
+   class="btn btn-outline-danger btn-sm">
+   📄
+</a>
+@endif
+
+<button onclick="openModal({{ $mom->id }}, {{ $mom->meeting_id }})"
+class="btn btn-outline-primary btn-sm">
+Generate & Send
+</button>
+
+</td>
+</tr>
+@endforeach
+
+</table>
+
+</div>
+
+
+<!-- ================= MODAL ================= -->
+
+<div class="modal fade" id="actionModal" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+
+<div class="modal-header bg-primary text-white">
+<h5 class="modal-title">Generate & Send MOM</h5>
+<button type="button" class="btn-close"
+data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+
+<input type="hidden" id="modal_mom_id">
+
+<label><strong>Select Attendees</strong></label>
+
+<select id="modal_attendees"
+multiple
+class="form-control"
+style="height:150px;">
+@foreach($attendees as $user)
+<option value="{{ $user->id }}">
+{{ $user->name }}
+</option>
+@endforeach
+</select>
+
+</div>
+
+<div class="modal-footer">
+<button type="button"
+class="btn btn-secondary"
+data-bs-dismiss="modal">
+Cancel
+</button>
+
+<button onclick="generateSend()"
+class="btn btn-success">
+Generate & Send
+</button>
+</div>
+
+</div>
+</div>
+</div>
+
+
+<script>
+
+/* ================= TOASTER ================= */
+
+function showToast(message,type){
+
+let toastEl=document.getElementById('liveToast');
+let toastMsg=document.getElementById('toastMessage');
+
+toastMsg.innerText=message;
+
+toastEl.classList.remove('bg-success','bg-danger');
+
+if(type=="error"){
+toastEl.classList.add('bg-danger');
+}else{
+toastEl.classList.add('bg-success');
+}
+let toast=new bootstrap.Toast(toastEl);
+toast.show();
+}
+
+$(document).ready(function() {
+    $('#modal_attendees').select2({
+        dropdownParent: $('#actionModal'),
+        width: '100%'
+    });
+});
+
+
+/* ================= VOICE ================= */
+
+let recognition;
+
+function startVoice(){
+
+if(!('webkitSpeechRecognition' in window)){
+showToast("Voice not supported in this browser","error");
+return;
+}
+
+recognition=new webkitSpeechRecognition();
+recognition.continuous=true;
+recognition.interimResults=true;
+recognition.lang="en-IN";
+
+recognition.onresult=function(event){
+let transcript="";
+for(let i=event.resultIndex;i<event.results.length;i++){
+if(event.results[i].isFinal){
+transcript+=event.results[i][0].transcript+" ";
+}
+}
+document.getElementById('voice_text').value+=transcript;
+};
+
+recognition.start();
+showToast("Voice recording started","success");
+}
+
+function stopVoice(){
+if(recognition){
+recognition.stop();
+showToast("Voice recording stopped","success");
+}
+}
+
+
+/* ================= MODAL ================= */
+
+function openModal(momId, meetingId){
+
+    document.getElementById('modal_mom_id').value = momId;
+
+    fetch("{{ url('mom/attendees') }}/" + meetingId)
+    .then(res => {
+        if (!res.ok) {
+            throw new Error("Network response was not ok");
+        }
+        return res.json();
+    })
+    .then(data => {
+
+    let select = $('#modal_attendees');
+    select.empty();
+
+    data.forEach(user => {
+        select.append(new Option(user.name, user.id));
+    });
+
+    // Destroy old select2
+    select.select2('destroy');
+
+    // Reinitialize
+    select.select2({
+        dropdownParent: $('#actionModal'),
+        width: '100%'
+    });
+})
+    .catch(error => {
+        console.log(error);
+        showToast("Unable to load attendees","error");
+    });
+
+    let modal = new bootstrap.Modal(document.getElementById('actionModal'));
+    modal.show();
+}
+
+
+/* ================= SEARCH ATTENDEE ================= */
+
+// document.getElementById('searchAttendee').addEventListener('keyup',function(){
+// let filter=this.value.toLowerCase();
+// let options=document.getElementById('modal_attendees').options;
+
+// for(let i=0;i<options.length;i++){
+// let txt=options[i].text.toLowerCase();
+// options[i].style.display=txt.includes(filter)?'':'none';
+// }
+// });
+
+
+/* ================= GENERATE & SEND ================= */
+
+function generateSend(){
+
+let momId=document.getElementById('modal_mom_id').value;
+
+let attendees=Array.from(
+document.getElementById('modal_attendees').selectedOptions
+).map(option=>option.value);
+
+fetch("{{ route('mom.generate.send') }}",{
+method:"POST",
+headers:{
+"X-CSRF-TOKEN":"{{ csrf_token() }}",
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+mom_id:momId,
+attendees:attendees
+})
+})
+.then(res=>res.json())
+.then(data=>{
+if(data.success){
+showToast("PDF Generated & Sent Successfully","success");
+location.reload();
+}else{
+showToast("Something went wrong","error");
+}
+})
+.catch(()=>{
+showToast("Server Error","error");
+});
+
+}
+
+</script>
+
 @endsection

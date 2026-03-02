@@ -36,13 +36,22 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/meetings/{id}/pdf', [MeetingController::class, 'generatePdf'])->name('meetings.pdf'); // Generate PDF
 
+    Route::post('meetings/{id}/inactive', [MeetingController::class, 'inactive'])->name('meetings.inactive'); //Status Inactive
 
-    // MOM Routes
-    Route::get('/mom', [MomController::class, 'index'])->name('mom.index');
-    Route::post('/mom/load-section', [MomController::class, 'loadSection'])
-    ->name('mom.loadSection');
-    Route::post('/mom/select-meeting', [MomController::class, 'selectMeeting'])->name('mom.selectMeeting');
-    Route::post('/mom/save', [MomController::class, 'saveMom'])->name('mom.save');
-    Route::post('/mom/update', [MomController::class, 'updateMom'])->name('mom.update');
+    // Mom Routes
+    Route::prefix('mom')->middleware('auth')->group(function () {
+ 
+    Route::get('/', [MomController::class, 'index'])->name('mom.index');
+    Route::post('/store', [MomController::class, 'store'])->name('mom.store');
+ 
+    Route::post('/generate-send', [MomController::class, 'generateAndSend'])->name('mom.generate.send');
+ 
+    Route::get('/view/{id}', [MomController::class, 'view'])->name('mom.view');
+    Route::get('/edit/{id}', [MomController::class, 'edit'])->name('mom.edit');
+    Route::post('/update/{id}', [MomController::class, 'update'])->name('mom.update');
+    Route::delete('/delete/{id}', [MomController::class, 'delete'])->name('mom.delete');
+    Route::get('/attendees/{meeting_id}', [MomController::class, 'getAttendees']);
+ 
+});
 
 });

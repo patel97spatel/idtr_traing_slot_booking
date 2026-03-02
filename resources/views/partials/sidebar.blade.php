@@ -20,7 +20,7 @@
         <nav class="mt-3">
 
             <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
-
+            @if(Auth::check() && Auth::user()->role == 'super_admin')
                 <!-- Dashboard -->
                 <li class="nav-item">
                     <a href="{{ route('dashboard') }}"
@@ -29,11 +29,11 @@
                         <p class="ms-2 mb-0">Dashboard</p>
                     </a>
                 </li>
-
+            
+               
                 <!-- Section Title -->
-                <li class="nav-header text-uppercase text-secondary small mt-3 px-3">
-                    Management
-                </li>
+               
+               
 
                 <!-- Meeting Master -->
                 <li class="nav-item {{ request()->routeIs('meetings.*') || request()->routeIs('mom.*') ? 'menu-open' : '' }}">
@@ -67,7 +67,17 @@
 
                     </ul>
                 </li>
+            @endif
 
+            @if(Auth::check() && Auth::user()->role == 'attendee')
+                    <li class="nav-item">
+                            <a href="{{ route('meetings.index') }}"
+                               class="nav-link {{ request()->routeIs('meetings.*') ? 'active bg-info text-white' : 'text-light' }}">
+                                <i class="bi bi-circle nav-icon"></i>
+                                <p class="ms-2 mb-0">Meetings</p>
+                            </a>
+                        </li>
+            @endif
             </ul>
 
         </nav>
