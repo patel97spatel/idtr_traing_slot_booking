@@ -5,6 +5,8 @@
     <title>OSMC | @yield('title')</title>
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" href="/favicon.ico">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
     {{-- AdminLTE CSS --}}
@@ -12,7 +14,9 @@
 
     {{-- Bootstrap Icons --}}
     <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"> 
+             	
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"/>
 
     {{-- Custom CSS (optional future use) --}}
     @stack('styles')
@@ -47,12 +51,74 @@
     @include('partials.footer')
 
 </div>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 {{-- AdminLTE JS --}}
 <script src="{{ asset('/public/js/adminlte.js') }}"></script>
 
 {{-- Custom JS --}}
 @stack('scripts')
+
+<script>
+toastr.options = {
+    "closeButton": true,
+    "progressBar": true,
+    "positionClass": "toast-top-right",
+    "timeOut": "4000"
+};
+
+@if(session('success'))
+    toastr.success("{{ session('success') }}");
+@endif
+
+@if(session('error'))
+    toastr.error("{{ session('error') }}");
+@endif
+
+@if(session('warning'))
+    toastr.warning("{{ session('warning') }}");
+@endif
+
+@if(session('info'))
+    toastr.info("{{ session('info') }}");
+@endif
+
+@if($errors->any())
+    @foreach($errors->all() as $error)
+        toastr.error("{{ $error }}");
+    @endforeach
+@endif
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    let searchInput = document.getElementById("sidebarSearch");
+
+    if(searchInput){
+
+        searchInput.addEventListener("keyup", function () {
+
+            let filter = this.value.toLowerCase();
+            let menuItems = document.querySelectorAll(".menu-item");
+
+            menuItems.forEach(function(item){
+
+                let text = item.innerText.toLowerCase();
+
+                if(text.includes(filter)){
+                    item.style.display = "";
+                }else{
+                    item.style.display = "none";
+                }
+
+            });
+
+        });
+
+    }
+
+});
+</script>
 
 </body>
 </html>

@@ -15,9 +15,9 @@
 ?>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gemini</title>
+  
     <meta charset="UTF-8">
-    <title>OSMC | Login</title>
+    <title>IDTR | Login</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Bootstrap 5 -->
@@ -28,26 +28,79 @@
 
     <style>
         body {
-            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            background-color:#bec499;
             height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
+            background-repeat:no-repeat;
+            background-size:cover;
         }
 
         .login-card {
             width: 100%;
-            max-width: 420px;
-            border-radius: 15px;
+            max-width: 450px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
             background: #fff;
             padding: 30px;
+
+            background: #f9f9f9;
+	background: -moz-linear-gradient(top,  rgba(248,248,248,1) 0%, rgba(249,249,249,1) 100%);
+	background: -webkit-linear-gradient(top,  rgba(248,248,248,1) 0%,rgba(249,249,249,1) 100%);
+	background: -o-linear-gradient(top,  rgba(248,248,248,1) 0%,rgba(249,249,249,1) 100%);
+	background: -ms-linear-gradient(top,  rgba(248,248,248,1) 0%,rgba(249,249,249,1) 100%);
+	background: linear-gradient(top,  rgba(248,248,248,1) 0%,rgba(249,249,249,1) 100%);
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#f8f8f8', endColorstr='#f9f9f9',GradientType=0 );
+	-webkit-box-shadow: 0 1px 0 #fff inset;
+	-moz-box-shadow: 0 1px 0 #fff inset;
+	-ms-box-shadow: 0 1px 0 #fff inset;
+	-o-box-shadow: 0 1px 0 #fff inset;
+	box-shadow: 0 1px 0 #fff inset;
+	border: 1px solid #c4c6ca;
+    position: relative;
+	text-shadow: 0 1px 0 #fff;
         }
+
+.login-card:after,
+.login-card:before {
+	background: #f9f9f9;
+	background: -moz-linear-gradient(top,  rgba(248,248,248,1) 0%, rgba(249,249,249,1) 100%);
+	background: -webkit-linear-gradient(top,  rgba(248,248,248,1) 0%,rgba(249,249,249,1) 100%);
+	background: -o-linear-gradient(top,  rgba(248,248,248,1) 0%,rgba(249,249,249,1) 100%);
+	background: -ms-linear-gradient(top,  rgba(248,248,248,1) 0%,rgba(249,249,249,1) 100%);
+	background: linear-gradient(top,  rgba(248,248,248,1) 0%,rgba(249,249,249,1) 100%);
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#f8f8f8', endColorstr='#f9f9f9',GradientType=0 );
+	border: 1px solid #c4c6ca;
+	content: "";
+	display: block;
+	height: 100%;
+	left: -1px;
+	position: absolute;
+	width: 100%;
+}
+.login-card:after {
+	-webkit-transform: rotate(2deg);
+	-moz-transform: rotate(2deg);
+	-ms-transform: rotate(2deg);
+	-o-transform: rotate(2deg);
+	transform: rotate(2deg);
+	top: 0;
+	z-index: -1;
+}
+.login-card:before {
+	-webkit-transform: rotate(-3deg);
+	-moz-transform: rotate(-3deg);
+	-ms-transform: rotate(-3deg);
+	-o-transform: rotate(-3deg);
+	transform: rotate(-3deg);
+	top: 0;
+	z-index: -2;
+}
 
         .login-title {
             font-weight: 600;
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 5px;
             color: #2a5298;
         }
 
@@ -57,12 +110,12 @@
         }
 
         .btn-login {
-            background-color: #2a5298;
+            background-color: #afba5a;
             border: none;
         }
 
         .btn-login:hover {
-            background-color: #1e3c72;
+            background-color: #8d9642;
         }
 
         .footer-text {
@@ -77,32 +130,36 @@
 <body>
 
 <div class="login-card">
+    
+    
+        <h3 class="login-title">
+        <img src="{{ asset('public/theme/dist/img/idrt_Logo.png') }}" 
+                 alt="IDTR Logo" 
+                 class="brand-image me-2"
+                 style="height:60px; width:auto;">
+        </h3>
 
-    <h3 class="login-title">
-        <i class="fa-solid fa-user-lock"></i> OSMC Login
-    </h3>
-
-    {{-- Error Message --}}
-    @if(session('error'))
+        {{-- Error Message --}}
+        @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show">
             {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-    @endif
+        @endif
 
-    {{-- Validation Errors --}}
-    @if($errors->any())
+        {{-- Validation Errors --}}
+        @if($errors->any())
         <div class="alert alert-danger">
             {{ $errors->first() }}
         </div>
-    @endif
+        @endif
 
-    <form method="POST" action="{{ route('login.post') }}">
+        <form method="POST" action="{{ route('login.post') }}">
         @csrf
 
         <!-- Username -->
         <div class="mb-3">
-            <label class="form-label">Username</label>
+            <label class="form-label">User Name</label>
             <div class="input-group">
                 <span class="input-group-text">
                     <i class="fa fa-user"></i>
@@ -132,21 +189,19 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Enter CAPTCHA</label>
+            <label class="form-label">Captcha</label>
             <div class="d-flex align-items-center">
-                <img src="{{ route('captcha') }}" id="captcha-img" class="me-2" style="border:1px solid #ccc;">
+                <input type="text" name="captcha" style="margin-right:5px" class="form-control "  placeholder="Enter captcha" required>
+                <img src="{{ route('captcha') }}" id="captcha-img" class="me-2" style="border:1px solid #ccc; border-radius: 6px; height: 38px;">
 
                 <button type="button" class="btn btn-sm btn-secondary"
                         onclick="refreshCaptcha()">
                     <i class="fa fa-refresh"></i>
                 </button>
+                
             </div>
 
-            <input type="text"
-                name="captcha"
-                class="form-control mt-2"
-                placeholder="Enter captcha"
-                required>
+            
         </div>
 
         <!-- Login Button -->
@@ -155,11 +210,11 @@
                 <i class="fa fa-sign-in-alt"></i> Login
             </button>
         </div>
-    </form>
+        </form>
 
-    <div class="footer-text">
-        © {{ date('Y') }} OSMC | All Rights Reserved
-    </div>
+    
+    
+    
 
 </div>
 
