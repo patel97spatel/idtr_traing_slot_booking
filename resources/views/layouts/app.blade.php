@@ -1,69 +1,116 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="utf-8">
     <title>OSMC | @yield('title')</title>
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" href="/favicon.ico">
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
-    {{-- AdminLTE CSS --}}
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css"
+          rel="stylesheet" />
+
+    <!-- Toastr CSS -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"/>
+
+    <!-- AdminLTE CSS -->
     <link rel="stylesheet" href="{{ asset('/public/css/adminlte.css') }}">
 
-    {{-- Bootstrap Icons --}}
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"> 
-             	
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"/>
-
-    {{-- Custom CSS (optional future use) --}}
+    <!-- Custom CSS -->
     @stack('styles')
-    
+
+    <style>
+
+        body {
+            font-size: 14px;
+        }
+
+        .app-main {
+            min-height: calc(100vh - 120px);
+            padding: 15px;
+        }
+
+        .card {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table th,
+        .table td {
+            vertical-align: middle;
+        }
+
+    </style>
+
 </head>
-<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-
-
 
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
 
 <div class="app-wrapper">
 
-    {{-- Header --}}
+    <!-- Header -->
     @include('partials.header')
 
-    {{-- Sidebar --}}
+    <!-- Sidebar -->
     @include('partials.sidebar')
 
-    {{-- Main Content --}}
+    <!-- Main Content -->
     <main class="app-main">
-        <div class="container-fluid py-3">
+
+        <div class="container-fluid">
+
             @yield('content')
+
         </div>
+
     </main>
 
-    {{-- Footer --}}
+    <!-- Footer -->
     @include('partials.footer')
 
 </div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<!-- SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Toastr -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
-{{-- AdminLTE JS --}}
+
+<!-- AdminLTE JS -->
 <script src="{{ asset('/public/js/adminlte.js') }}"></script>
 
-{{-- Custom JS --}}
+<!-- Custom Scripts -->
 @stack('scripts')
 
+<!-- Toastr Messages -->
 <script>
+
 toastr.options = {
-    "closeButton": true,
-    "progressBar": true,
-    "positionClass": "toast-top-right",
-    "timeOut": "4000"
+    closeButton: true,
+    progressBar: true,
+    positionClass: "toast-top-right",
+    timeOut: "4000"
 };
 
 @if(session('success'))
@@ -87,27 +134,30 @@ toastr.options = {
         toastr.error("{{ $error }}");
     @endforeach
 @endif
+
 </script>
 
+<!-- Sidebar Search -->
 <script>
+
 document.addEventListener("DOMContentLoaded", function () {
 
     let searchInput = document.getElementById("sidebarSearch");
 
-    if(searchInput){
+    if (searchInput) {
 
         searchInput.addEventListener("keyup", function () {
 
             let filter = this.value.toLowerCase();
             let menuItems = document.querySelectorAll(".menu-item");
 
-            menuItems.forEach(function(item){
+            menuItems.forEach(function(item) {
 
                 let text = item.innerText.toLowerCase();
 
-                if(text.includes(filter)){
+                if (text.includes(filter)) {
                     item.style.display = "";
-                }else{
+                } else {
                     item.style.display = "none";
                 }
 
@@ -118,6 +168,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 });
+
 </script>
 
 </body>

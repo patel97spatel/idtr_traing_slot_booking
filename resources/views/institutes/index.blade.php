@@ -1,168 +1,167 @@
 @extends('layouts.app')
 
-@section('title','Institutes')
+@section('title', 'Institutes')
 
 @section('content')
 
-<div class="card">
+    <div class="container-fluid py-3">
 
-    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="card shadow border-0 rounded-3">
 
-        <h4 class="mb-0">Institutes</h4>
+            <!-- Card Header -->
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
 
-        <a href="{{ route('institutes.create') }}"
-           class="btn btn-success">
-            Add Institute
-        </a>
+                <h4 class="mb-0 fw-bold text-dark">
+                    Institutes
+                </h4>
 
-    </div>
-
-    <div class="card-body">
-
-        <!-- Search Form -->
-        <form method="GET"
-              action="{{ route('institutes.index') }}"
-              class="row mb-3">
-
-            <div class="col-md-4">
-
-                <input type="text"
-                       name="search"
-                       class="form-control"
-                       placeholder="Search by Name or Location"
-                       value="{{ request('search') }}">
-
-            </div>
-
-            <div class="col-md-2">
-
-                <button type="submit"
-                        class="btn btn-primary">
-
-                    Search
-
-                </button>
-
-                <a href="{{ route('institutes.index') }}"
-                   class="btn btn-secondary">
-
-                    Reset
-
+                <a href="{{ route('institutes.create') }}" class="btn btn-success ms-auto">
+                    <i class="bi bi-plus-circle"></i> Add Institute
                 </a>
 
             </div>
 
-        </form>
+            <!-- Card Body -->
+            <div class="card-body">
 
-        <!-- Table -->
+                <!-- Search Form -->
+                <form method="GET" action="{{ route('institutes.index') }}" class="row g-3 mb-4">
 
-        <table class="table table-bordered table-striped">
+                    <div class="col-md-4">
+                        <input type="text" name="search" class="form-control" placeholder="Search by Name or Location"
+                            value="{{ request('search') }}">
+                    </div>
 
-            <thead class="table-dark">
+                    <div class="col-md-3 d-flex gap-2">
 
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Code</th>
-                    <th>Location</th>
-                    <th>Status</th>
-                    <th width="150">Action</th>
-                </tr>
+                        <button type="submit" class="btn btn-primary">
+                            Search
+                        </button>
 
-            </thead>
-
-            <tbody>
-
-                @forelse($institutes as $institute)
-
-                <tr>
-
-                    <td>{{ $institute->id }}</td>
-
-                    <td>{{ $institute->institute_name }}</td>
-
-                    <td>{{ $institute->institute_code }}</td>
-
-                    <td>{{ $institute->location }}</td>
-
-                    <td>
-
-                        @if($institute->status == 1)
-
-                            <span class="badge bg-success">
-                                Active
-                            </span>
-
-                        @else
-
-                            <span class="badge bg-danger">
-                                Inactive
-                            </span>
-
-                        @endif
-
-                    </td>
-
-                    <td>
-
-                        <a href="{{ route('institutes.edit',$institute->id) }}"
-                           class="btn btn-warning btn-sm">
-
-                           Edit
-
+                        <a href="{{ route('institutes.index') }}" class="btn btn-secondary">
+                            Reset
                         </a>
 
-                        <!-- Delete -->
+                    </div>
 
-                        <form action="{{ route('institutes.destroy',$institute->id) }}"
-                              method="POST"
-                              style="display:inline-block;"
-                              onsubmit="return confirm('Are you sure want to delete?')">
+                </form>
 
-                            @csrf
-                            @method('DELETE')
+                <!-- Responsive Table -->
+                <div class="table-responsive">
 
-                            <button type="submit"
-                                    class="btn btn-danger btn-sm">
+                    <table class="table table-bordered table-hover align-middle">
 
-                                Delete
+                        <thead class="table-dark text-center">
 
-                            </button>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Code</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th width="180">Action</th>
+                            </tr>
 
-                        </form>
+                        </thead>
 
-                    </td>
+                        <tbody>
 
-                </tr>
+                            @forelse($institutes as $institute)
 
-                @empty
+                                <tr>
 
-                <tr>
+                                    <td class="text-center">
+                                        {{ $institute->id }}
+                                    </td>
 
-                    <td colspan="6" class="text-center">
+                                    <td>
+                                        {{ $institute->institute_name }}
+                                    </td>
 
-                        No Record Found
+                                    <td class="text-center">
+                                        {{ $institute->institute_code }}
+                                    </td>
 
-                    </td>
+                                    <td>
+                                        {{ $institute->location }}
+                                    </td>
 
-                </tr>
+                                    <td class="text-center">
 
-                @endforelse
+                                        @if($institute->status == 1)
 
-            </tbody>
+                                            <span class="badge bg-success px-3 py-2">
+                                                Active
+                                            </span>
 
-        </table>
+                                        @else
 
-        <!-- Pagination -->
+                                            <span class="badge bg-danger px-3 py-2">
+                                                Inactive
+                                            </span>
 
-        <div class="d-flex justify-content-center">
+                                        @endif
 
-            {{ $institutes->appends(['search' => request('search')])->links() }}
+                                    </td>
+
+                                    <td class="text-center">
+
+                                        <div class="d-flex justify-content-center gap-2">
+
+                                            <!-- Edit Button -->
+                                            <a href="{{ route('institutes.edit', $institute->id) }}"
+                                                class="btn btn-warning btn-sm">
+                                                Edit
+                                            </a>
+
+                                            <!-- Delete Button -->
+                                            <form action="{{ route('institutes.destroy', $institute->id) }}" method="POST"
+                                                onsubmit="return confirm('Are you sure want to delete?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    Delete
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            @empty
+
+                                <tr>
+
+                                    <td colspan="6" class="text-center text-danger fw-bold py-4">
+                                        No Record Found
+                                    </td>
+
+                                </tr>
+
+                            @endforelse
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- Pagination -->
+                <div class="d-flex justify-content-center mt-4">
+
+                    {{ $institutes->appends(['search' => request('search')])->links() }}
+
+                </div>
+
+            </div>
 
         </div>
 
     </div>
-
-</div>
 
 @endsection
