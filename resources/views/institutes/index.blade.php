@@ -11,66 +11,155 @@
         <h4 class="mb-0">Institutes</h4>
 
         <a href="{{ route('institutes.create') }}"
-        class="btn btn-success ms-auto">
+           class="btn btn-success">
             Add Institute
         </a>
 
     </div>
 
-
     <div class="card-body">
 
-        <table class="table table-bordered">
+        <!-- Search Form -->
+        <form method="GET"
+              action="{{ route('institutes.index') }}"
+              class="row mb-3">
 
-            <thead>
+            <div class="col-md-4">
+
+                <input type="text"
+                       name="search"
+                       class="form-control"
+                       placeholder="Search by Name or Location"
+                       value="{{ request('search') }}">
+
+            </div>
+
+            <div class="col-md-2">
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    Search
+
+                </button>
+
+                <a href="{{ route('institutes.index') }}"
+                   class="btn btn-secondary">
+
+                    Reset
+
+                </a>
+
+            </div>
+
+        </form>
+
+        <!-- Table -->
+
+        <table class="table table-bordered table-striped">
+
+            <thead class="table-dark">
+
                 <tr>
                     <th>ID</th>
                     <th>Name</th>
                     <th>Code</th>
                     <th>Location</th>
                     <th>Status</th>
-                    <th>Action</th>
+                    <th width="150">Action</th>
                 </tr>
+
             </thead>
 
             <tbody>
-                @foreach($institutes as $institute)
+
+                @forelse($institutes as $institute)
+
                 <tr>
+
                     <td>{{ $institute->id }}</td>
+
                     <td>{{ $institute->institute_name }}</td>
+
                     <td>{{ $institute->institute_code }}</td>
+
                     <td>{{ $institute->location }}</td>
+
                     <td>
-                        {{ $institute->status == 1 ? 'Active' : 'Inactive' }}
+
+                        @if($institute->status == 1)
+
+                            <span class="badge bg-success">
+                                Active
+                            </span>
+
+                        @else
+
+                            <span class="badge bg-danger">
+                                Inactive
+                            </span>
+
+                        @endif
+
                     </td>
+
                     <td>
+
                         <a href="{{ route('institutes.edit',$institute->id) }}"
-                           class="btn btn-sm btn-warning">
+                           class="btn btn-warning btn-sm">
+
                            Edit
+
                         </a>
 
-                         <!-- Delete Button -->
+                        <!-- Delete -->
+
                         <form action="{{ route('institutes.destroy',$institute->id) }}"
-                            method="POST"
-                            style="display:inline-block;"
-                            onsubmit="return confirm('Are you sure want to delete?')">
+                              method="POST"
+                              style="display:inline-block;"
+                              onsubmit="return confirm('Are you sure want to delete?')">
 
                             @csrf
                             @method('DELETE')
 
-                            <button type="submit" class="btn btn-danger btn-sm">
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm">
 
-                                <i class="bi bi-trash"></i>
+                                Delete
 
                             </button>
 
                         </form>
+
                     </td>
+
                 </tr>
-                @endforeach
+
+                @empty
+
+                <tr>
+
+                    <td colspan="6" class="text-center">
+
+                        No Record Found
+
+                    </td>
+
+                </tr>
+
+                @endforelse
+
             </tbody>
 
         </table>
+
+        <!-- Pagination -->
+
+        <div class="d-flex justify-content-center">
+
+            {{ $institutes->appends(['search' => request('search')])->links() }}
+
+        </div>
 
     </div>
 
