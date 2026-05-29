@@ -27,8 +27,17 @@ class Batch extends Model
         'normal_booking_close',
         'reserve_booking_close',
         'status',
-        'created_by'
+        'created_by',
 
     ];
 
+    public function institute()
+    {
+        return $this->belongsTo(Institute::class);
+    }
+
+    public function trainingProgram()
+    {
+        return $this->belongsTo(TrainingProgram::class);
+    }
 }

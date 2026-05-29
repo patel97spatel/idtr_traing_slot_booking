@@ -8,28 +8,11 @@ use App\Models\Institute;
 
 class InstituteController extends Controller
 {
-    // public function index()
-    // {
-    //     // $institutes = Institute::latest()->get();
-    //     $institutes = Institute::orderBy('id', 'ASC')->get();
-    //     return view('institutes.index', compact('institutes'));
-    // }
-
-    public function index(Request $request)
-{
-    $search = $request->search;
-
-    $institutes = Institute::when($search, function ($query, $search) {
-
-        $query->where('institute_name', 'LIKE', "%{$search}%")
-              ->orWhere('location', 'LIKE', "%{$search}%");
-
-    })
-    ->orderBy('id', 'ASC')
-    ->paginate(5);
-
-    return view('institutes.index', compact('institutes', 'search'));
-}
+    public function index()
+    {
+        $institutes = Institute::latest()->get();
+        return view('institutes.index', compact('institutes'));
+    }
 
     public function create()
     {

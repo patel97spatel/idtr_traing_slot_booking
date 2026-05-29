@@ -1,4 +1,3 @@
-resources/views/admin/institutes/create.blade.php
 @extends('layouts.app')
 
 @section('title','Create Institute')

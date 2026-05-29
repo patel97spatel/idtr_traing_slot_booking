@@ -126,7 +126,7 @@
 
                 <!-- Batch Management -->
                 <li class="nav-item menu-item">
-                    <a href="#"
+                    <a href="{{ route('batches.index') }}"
                        class="nav-link text-light">
 
                         <i class="nav-icon bi bi-calendar-event"></i>
